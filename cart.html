@@ -1,0 +1,318 @@
+ython3 << 'PYEOF'
+cart_html = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Cart — BuildForge</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg-void:#050507;--bg-deep:#080810;--bg-surface:#0d0d18;--bg-card:#11111c;--bg-elevated:#171726;--border:rgba(255,255,255,0.07);--border-bright:rgba(255,255,255,0.13);--forge:#ff6b00;--forge-dim:rgba(255,107,0,0.1);--forge-bright:#ff8533;--cyan:#00d4ff;--green:#00ff88;--green-dim:rgba(0,255,136,0.08);--red:#ff3b3b;--yellow:#ffc107;--purple:#9b5de5;--text-primary:#eeeef8;--text-secondary:#8888aa;--text-muted:#52526a;--font-display:'Bebas Neue',sans-serif;--font-body:'DM Sans',sans-serif;--font-mono:'JetBrains Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg-void);color:var(--text-primary);font-family:var(--font-body);font-size:15px;line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg-void)}::-webkit-scrollbar-thumb{background:var(--forge);border-radius:2px}
+a{text-decoration:none;color:inherit}button{font-family:var(--font-body);cursor:pointer}
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:0 40px;height:68px;background:rgba(5,5,7,0.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo-hex{width:32px;height:32px;background:var(--forge);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.nav-logo-hex::after{content:'';position:absolute;inset:3px;background:var(--bg-void);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)}
+.nav-logo-hex span{position:relative;z-index:1;font-size:12px}
+.nav-logo-text{font-family:var(--font-display);font-size:22px;letter-spacing:2px}
+.nav-logo-text em{color:var(--forge);font-style:normal}
+.nav-title{font-family:var(--font-display);font-size:20px;letter-spacing:2px;color:var(--text-secondary)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-continue{background:none;border:1px solid var(--border-bright);color:var(--text-secondary);padding:7px 16px;border-radius:4px;font-size:12px;transition:all .2s}
+.nav-continue:hover{border-color:var(--forge);color:var(--forge)}
+
+.page-wrap{padding-top:68px;max-width:1300px;margin:0 auto;padding-left:40px;padding-right:40px;padding-bottom:80px}
+.page-header{padding:32px 0 28px;border-bottom:1px solid var(--border);margin-bottom:32px;display:flex;align-items:flex-end;justify-content:space-between}
+.page-title{font-family:var(--font-display);font-size:52px;letter-spacing:2px}
+.page-count{font-size:14px;color:var(--text-muted);margin-top:4px}
+.clear-cart{font-size:12px;color:var(--text-muted);cursor:pointer;text-decoration:underline;transition:color .2s}
+.clear-cart:hover{color:var(--red)}
+
+.cart-layout{display:grid;grid-template-columns:1fr 360px;gap:32px;align-items:start}
+
+/* CART ITEMS */
+.cart-items{display:flex;flex-direction:column;gap:10px}
+.cart-item{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;gap:18px;align-items:flex-start;transition:all .3s;position:relative;overflow:hidden}
+.cart-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--forge);opacity:0;transition:opacity .3s}
+.cart-item:hover{border-color:rgba(255,107,0,0.2)}
+.cart-item:hover::before{opacity:1}
+.ci-img{width:88px;height:88px;background:linear-gradient(145deg,var(--bg-deep),var(--bg-surface));border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:44px;flex-shrink:0}
+.ci-info{flex:1}
+.ci-brand{font-family:var(--font-mono);font-size:9px;color:var(--forge);text-transform:uppercase;letter-spacing:.14em;margin-bottom:4px}
+.ci-name{font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:3px;line-height:1.3}
+.ci-spec{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:10px}
+.ci-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ci-tag{font-size:9px;font-family:var(--font-mono);padding:2px 7px;border-radius:2px;letter-spacing:.06em;text-transform:uppercase}
+.ci-tag-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,255,136,0.2)}
+.ci-tag-forge{background:var(--forge-dim);color:var(--forge);border:1px solid rgba(255,107,0,0.2)}
+.ci-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ci-save{font-size:12px;color:var(--text-muted);cursor:pointer;transition:color .2s}
+.ci-save:hover{color:var(--forge)}
+.ci-remove{font-size:12px;color:var(--text-muted);cursor:pointer;transition:color .2s}
+.ci-remove:hover{color:var(--red)}
+.ci-right{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex-shrink:0}
+.ci-price-old{font-size:11px;color:var(--text-muted);text-decoration:line-through}
+.ci-price{font-family:var(--font-display);font-size:26px;letter-spacing:.5px;color:var(--text-primary)}
+.qty-ctrl{display:flex;align-items:center;background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.qty-btn{width:32px;height:32px;background:none;border:none;color:var(--text-secondary);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.qty-btn:hover{color:var(--forge);background:var(--forge-dim)}
+.qty-val{width:28px;text-align:center;font-size:13px;font-weight:600;color:var(--text-primary)}
+
+/* SECTION HEADERS */
+.section-sep{display:flex;align-items:center;gap:12px;margin:24px 0 12px;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);letter-spacing:.14em;text-transform:uppercase}
+.section-sep::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* PROMO / COUPON */
+.coupon-row{display:flex;gap:8px;margin-top:8px}
+.coupon-input{flex:1;background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;padding:11px 14px;color:var(--text-primary);font-size:13px;font-family:var(--font-body);outline:none;transition:all .25s}
+.coupon-input::placeholder{color:var(--text-muted)}
+.coupon-input:focus{border-color:var(--forge);background:rgba(255,107,0,0.04)}
+.coupon-btn{background:var(--forge);color:#000;border:none;padding:11px 20px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;transition:all .2s;white-space:nowrap}
+.coupon-btn:hover{background:var(--forge-bright)}
+.coupon-success{background:var(--green-dim);border:1px solid rgba(0,255,136,0.2);border-radius:6px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--green);margin-top:8px;font-family:var(--font-mono);letter-spacing:.04em}
+
+/* ORDER SUMMARY */
+.order-summary{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;position:sticky;top:90px}
+.os-title{font-family:var(--font-display);font-size:22px;letter-spacing:1.5px;margin-bottom:20px}
+.os-line{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:13px}
+.os-line:not(:last-child){border-bottom:1px solid var(--border)}
+.os-label{color:var(--text-secondary)}
+.os-val{color:var(--text-primary);font-weight:500;font-family:var(--font-mono);font-size:12px}
+.os-val.green{color:var(--green)}
+.os-val.forge{color:var(--forge)}
+.os-total{margin-top:12px;padding-top:16px;border-top:1px solid var(--border-bright)}
+.os-total-label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.os-total-price{font-family:var(--font-display);font-size:44px;letter-spacing:1px;line-height:1;margin-bottom:4px}
+.os-total-price span{color:var(--forge)}
+.os-emi{font-size:12px;color:var(--text-muted);margin-bottom:20px}
+.os-emi strong{color:var(--forge)}
+.btn-checkout{width:100%;background:var(--forge);color:#000;border:none;padding:15px;border-radius:8px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:all .25s;position:relative;overflow:hidden;margin-bottom:10px}
+.btn-checkout::before{content:'';position:absolute;top:0;left:-120%;width:60%;height:100%;background:rgba(255,255,255,.18);transform:skewX(-20deg);transition:left .5s}
+.btn-checkout:hover::before{left:130%}
+.btn-checkout:hover{background:var(--forge-bright);box-shadow:0 8px 30px rgba(255,107,0,.4)}
+.btn-paypal{width:100%;background:#0070ba;color:#fff;border:none;padding:13px;border-radius:8px;font-size:13px;font-weight:700;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px}
+.btn-paypal:hover{background:#005ea6}
+.os-trust{display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid var(--border)}
+.os-trust-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted)}
+.os-trust-item span{font-size:14px}
+
+/* DELIVERY ESTIMATE */
+.delivery-est{background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:14px}
+.de-title{font-family:var(--font-mono);font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
+.de-option{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}
+.de-option:not(:last-child){border-bottom:1px solid var(--border)}
+.de-radio{width:16px;height:16px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.de-option.active .de-radio{border-color:var(--forge);background:var(--forge)}
+.de-radio-dot{width:6px;height:6px;border-radius:50%;background:#000;display:none}
+.de-option.active .de-radio-dot{display:block}
+.de-label{font-size:12px;font-weight:600;color:var(--text-primary)}
+.de-sub{font-size:10px;color:var(--text-muted);font-family:var(--font-mono)}
+.de-price{margin-left:auto;font-family:var(--font-mono);font-size:12px;color:var(--text-primary)}
+
+/* ALSO BUY */
+.also-buy{margin-top:32px}
+.also-buy-title{font-family:var(--font-display);font-size:28px;letter-spacing:1px;margin-bottom:16px}
+.also-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ab-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;transition:all .3s;text-align:center}
+.ab-card:hover{border-color:rgba(255,107,0,0.25);transform:translateY(-3px)}
+.ab-icon{font-size:40px;margin-bottom:8px}
+.ab-name{font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:4px;line-height:1.3}
+.ab-price{font-family:var(--font-display);font-size:18px;color:var(--forge);margin-bottom:8px}
+.ab-btn{width:100%;background:none;border:1px solid rgba(255,107,0,0.35);color:var(--forge);padding:6px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.04em}
+.ab-btn:hover{background:var(--forge-dim)}
+
+@media(max-width:1000px){.cart-layout{grid-template-columns:1fr}.order-summary{position:static}.also-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.page-wrap{padding-left:20px;padding-right:20px}.cart-item{flex-direction:column}.ci-right{flex-direction:row;align-items:center;width:100%;justify-content:space-between}.also-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="nav-logo-hex"><span>⬡</span></div><span class="nav-logo-text">BUILD<em>FORGE</em></span></a>
+  <div class="nav-title">SHOPPING CART</div>
+  <div class="nav-right">
+    <a href="shop.html"><button class="nav-continue">← Continue Shopping</button></a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">YOUR CART</h1>
+      <div class="page-count">3 items in your cart</div>
+    </div>
+    <span class="clear-cart" onclick="if(confirm('Clear cart?'))document.getElementById('cartItems').innerHTML='<div style=text-align:center;padding:60px;color:var(--text-muted)>Your cart is empty</div>'">Clear Cart</span>
+  </div>
+
+  <div class="cart-layout">
+    <div>
+      <div class="cart-items" id="cartItems">
+        <!-- ITEM 1 -->
+        <div class="cart-item" id="item1">
+          <div class="ci-img">🎮</div>
+          <div class="ci-info">
+            <div class="ci-brand">NVIDIA</div>
+            <div class="ci-name">GeForce RTX 5090 Founders Edition</div>
+            <div class="ci-spec">32GB GDDR7 · PCIe 5.0 · 600W TDP · 2.91GHz Boost</div>
+            <div class="ci-tags">
+              <span class="ci-tag ci-tag-green">In Stock</span>
+              <span class="ci-tag ci-tag-forge">Ships 24h</span>
+              <span class="ci-tag ci-tag-green">3yr Warranty</span>
+            </div>
+            <div class="ci-actions">
+              <span class="ci-save" onclick="this.textContent=this.textContent==='♥ Saved'?'♡ Save for later':'♥ Saved'">♡ Save for later</span>
+              <span style="color:var(--text-muted)">·</span>
+              <span class="ci-remove" onclick="removeItem('item1')">Remove</span>
+              <span style="color:var(--text-muted)">·</span>
+              <a href="build.html" style="font-size:12px;color:var(--cyan);transition:color .2s" onmouseover="this.style.color='var(--forge)'" onmouseout="this.style.color='var(--cyan)'">⚙️ Add to Build</a>
+            </div>
+          </div>
+          <div class="ci-right">
+            <div>
+              <div class="ci-price-old">₹2,09,999</div>
+              <div class="ci-price">₹1,92,999</div>
+            </div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="adjQty(this,-1)">−</button>
+              <span class="qty-val">1</span>
+              <button class="qty-btn" onclick="adjQty(this,1)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ITEM 2 -->
+        <div class="cart-item" id="item2">
+          <div class="ci-img">⚡</div>
+          <div class="ci-info">
+            <div class="ci-brand">AMD</div>
+            <div class="ci-name">Ryzen 9 9950X Processor</div>
+            <div class="ci-spec">16C/32T · AM5 · 5.7GHz Boost · 170W TDP</div>
+            <div class="ci-tags">
+              <span class="ci-tag ci-tag-green">In Stock</span>
+              <span class="ci-tag ci-tag-green">3yr Warranty</span>
+            </div>
+            <div class="ci-actions">
+              <span class="ci-save" onclick="this.textContent=this.textContent==='♥ Saved'?'♡ Save for later':'♥ Saved'">♡ Save for later</span>
+              <span style="color:var(--text-muted)">·</span>
+              <span class="ci-remove" onclick="removeItem('item2')">Remove</span>
+            </div>
+          </div>
+          <div class="ci-right">
+            <div>
+              <div class="ci-price-old">₹74,999</div>
+              <div class="ci-price">₹64,999</div>
+            </div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="adjQty(this,-1)">−</button>
+              <span class="qty-val">1</span>
+              <button class="qty-btn" onclick="adjQty(this,1)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ITEM 3: ASSEMBLY -->
+        <div class="cart-item" id="item3" style="background:linear-gradient(135deg,rgba(255,107,0,.06),var(--bg-card))">
+          <div class="ci-img" style="font-size:36px">🔧</div>
+          <div class="ci-info">
+            <div class="ci-brand" style="color:var(--forge)">SERVICE</div>
+            <div class="ci-name">Professional PC Assembly</div>
+            <div class="ci-spec">Expert build · Stress test · Cable management · Thermal paste</div>
+            <div class="ci-tags">
+              <span class="ci-tag ci-tag-forge">Optional Add-on</span>
+              <span class="ci-tag ci-tag-green">72h Turnaround</span>
+            </div>
+            <div class="ci-actions">
+              <span class="ci-remove" onclick="removeItem('item3')">Remove</span>
+            </div>
+          </div>
+          <div class="ci-right">
+            <div class="ci-price" style="color:var(--forge)">₹5,000</div>
+            <div style="font-size:10px;color:var(--text-muted);text-align:right">Fixed rate</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-sep">Apply Coupon</div>
+      <div class="coupon-row">
+        <input class="coupon-input" placeholder="Enter coupon code (try: FORGE10)" type="text" id="couponInput">
+        <button class="coupon-btn" onclick="applyCoupon()">Apply</button>
+      </div>
+      <div class="coupon-success" id="couponSuccess" style="display:none">✓ Coupon FORGE10 applied — ₹26,200 saved!</div>
+
+      <div class="also-buy">
+        <div class="also-buy-title">FREQUENTLY BOUGHT <span style="color:var(--forge)">TOGETHER</span></div>
+        <div class="also-grid">
+          <div class="ab-card"><div class="ab-icon">🏗️</div><div class="ab-name">ASUS ROG X870E Hero</div><div class="ab-price">₹52,999</div><button class="ab-btn" onclick="this.textContent='✓ Added';this.style.background='var(--green-dim)'">+ Add</button></div>
+          <div class="ab-card"><div class="ab-icon">🧠</div><div class="ab-name">G.Skill Z5 DDR5-7200 32GB</div><div class="ab-price">₹24,999</div><button class="ab-btn" onclick="this.textContent='✓ Added';this.style.background='var(--green-dim)'">+ Add</button></div>
+          <div class="ab-card"><div class="ab-icon">💾</div><div class="ab-name">Samsung 990 Pro 2TB NVMe</div><div class="ab-price">₹15,499</div><button class="ab-btn" onclick="this.textContent='✓ Added';this.style.background='var(--green-dim)'">+ Add</button></div>
+          <div class="ab-card"><div class="ab-icon">⚙️</div><div class="ab-name">Corsair HX1000i 1000W</div><div class="ab-price">₹22,999</div><button class="ab-btn" onclick="this.textContent='✓ Added';this.style.background='var(--green-dim)'">+ Add</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="order-summary">
+      <div class="os-title">ORDER SUMMARY</div>
+      <div class="os-line"><span class="os-label">Subtotal (3 items)</span><span class="os-val">₹2,62,998</span></div>
+      <div class="os-line"><span class="os-label">Assembly Service</span><span class="os-val">₹5,000</span></div>
+      <div class="os-line"><span class="os-label">Discount (FORGE10)</span><span class="os-val green" id="discountLine">—</span></div>
+      <div class="os-line"><span class="os-label">Shipping</span><span class="os-val green">Free</span></div>
+      <div class="os-line"><span class="os-label">GST (18%)</span><span class="os-val">₹47,340</span></div>
+      <div class="os-total">
+        <div class="os-total-label">Total</div>
+        <div class="os-total-price" id="totalPrice"><span>₹</span>3,15,338</div>
+        <div class="os-emi">0% EMI from <strong>₹17,519/mo</strong> · 18 months</div>
+      </div>
+      <a href="checkout.html"><button class="btn-checkout">Proceed to Checkout →</button></a>
+      <button class="btn-paypal">🅿 Pay with PayPal</button>
+      <div class="delivery-est">
+        <div class="de-title">Delivery Options</div>
+        <div class="de-option active" onclick="setDelivery(this)">
+          <div class="de-radio"><div class="de-radio-dot"></div></div>
+          <div><div class="de-label">Standard Delivery</div><div class="de-sub">Expected: Thu–Fri, Jun 12–13</div></div>
+          <div class="de-price" style="color:var(--green)">Free</div>
+        </div>
+        <div class="de-option" onclick="setDelivery(this)">
+          <div class="de-radio"><div class="de-radio-dot"></div></div>
+          <div><div class="de-label">Express Delivery</div><div class="de-sub">Expected: Wed, Jun 11 by 6 PM</div></div>
+          <div class="de-price">₹499</div>
+        </div>
+        <div class="de-option" onclick="setDelivery(this)">
+          <div class="de-radio"><div class="de-radio-dot"></div></div>
+          <div><div class="de-label">Same Day (Pune/Mumbai)</div><div class="de-sub">Order before 12 PM</div></div>
+          <div class="de-price">₹999</div>
+        </div>
+      </div>
+      <div class="os-trust">
+        <div class="os-trust-item"><span>🔒</span>256-bit SSL encrypted checkout</div>
+        <div class="os-trust-item"><span>✓</span>Genuine products with manufacturer warranty</div>
+        <div class="os-trust-item"><span>↩️</span>30-day hassle-free returns</div>
+        <div class="os-trust-item"><span>📞</span>24/7 support: 1800-123-FORGE</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function removeItem(id){const el=document.getElementById(id);el.style.opacity='0';el.style.transform='translateX(20px)';el.style.transition='all .3s';setTimeout(()=>el.remove(),300)}
+function adjQty(btn,d){const v=btn.parentElement.querySelector('.qty-val');v.textContent=Math.max(1,parseInt(v.textContent)+d)}
+function setDelivery(el){document.querySelectorAll('.de-option').forEach(o=>o.classList.remove('active'));el.classList.add('active')}
+function applyCoupon(){
+  const v=document.getElementById('couponInput').value.trim().toUpperCase();
+  if(v==='FORGE10'||v==='FORGE05'){
+    document.getElementById('couponSuccess').style.display='flex';
+    document.getElementById('discountLine').textContent='−₹26,200';
+    document.getElementById('discountLine').style.color='var(--green)';
+    document.getElementById('totalPrice').innerHTML='<span>₹</span>2,89,138';
+  }
+}
+</script>
+</body>
+</html>"""
+with open('/mnt/user-data/outputs/cart.html','w') as f:
+    f.write(cart_html)
+print(f"cart.html: {len(cart_html)} bytes")
+PYEOF
+Output
+
+cart.html: 21658 bytes

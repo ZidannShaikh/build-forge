@@ -1,0 +1,339 @@
+python3 << 'PYEOF'
+shop_html = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Shop — BuildForge</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg-void:#050507;--bg-deep:#080810;--bg-surface:#0d0d18;--bg-card:#11111c;--bg-elevated:#171726;--border:rgba(255,255,255,0.07);--border-bright:rgba(255,255,255,0.13);--forge:#ff6b00;--forge-dim:rgba(255,107,0,0.1);--forge-bright:#ff8533;--cyan:#00d4ff;--green:#00ff88;--green-dim:rgba(0,255,136,0.1);--red:#ff3b3b;--yellow:#ffc107;--purple:#9b5de5;--text-primary:#eeeef8;--text-secondary:#8888aa;--text-muted:#52526a;--font-display:'Bebas Neue',sans-serif;--font-body:'DM Sans',sans-serif;--font-mono:'JetBrains Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg-void);color:var(--text-primary);font-family:var(--font-body);font-size:15px;line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg-void)}::-webkit-scrollbar-thumb{background:var(--forge);border-radius:2px}
+a{text-decoration:none;color:inherit}button{font-family:var(--font-body);cursor:pointer}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:0 40px;height:68px;background:rgba(5,5,7,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo-hex{width:32px;height:32px;background:var(--forge);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.nav-logo-hex::after{content:'';position:absolute;inset:3px;background:var(--bg-void);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)}
+.nav-logo-hex span{position:relative;z-index:1;font-size:12px}
+.nav-logo-text{font-family:var(--font-display);font-size:22px;letter-spacing:2px}
+.nav-logo-text em{color:var(--forge);font-style:normal}
+.nav-search-wrap{position:relative;max-width:480px;width:100%}
+.nav-search{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:6px;padding:9px 44px 9px 16px;color:var(--text-primary);font-size:13px;font-family:var(--font-body);outline:none;transition:all .25s}
+.nav-search::placeholder{color:var(--text-muted)}
+.nav-search:focus{border-color:var(--forge);background:rgba(255,107,0,0.05);box-shadow:0 0 0 3px rgba(255,107,0,0.08)}
+.nav-search-ico{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none}
+.nav-right{display:flex;align-items:center;gap:8px}
+.nav-links{display:flex;gap:24px;list-style:none;margin-right:8px}
+.nav-links a{font-size:12px;font-weight:500;color:var(--text-secondary);letter-spacing:.06em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--forge)}
+.nav-ico{position:relative;width:36px;height:36px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);transition:all .2s}
+.nav-ico:hover{border-color:var(--forge);color:var(--forge)}
+.nav-badge{position:absolute;top:-5px;right:-5px;width:16px;height:16px;background:var(--forge);border-radius:50%;font-size:9px;font-weight:700;color:#000;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--bg-void)}
+.nav-btn{background:var(--forge);border:none;color:#000;padding:8px 18px;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;transition:all .2s}
+.nav-btn:hover{background:var(--forge-bright)}
+
+/* PAGE */
+.page-wrap{padding-top:68px;min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:260px;flex-shrink:0;background:var(--bg-deep);border-right:1px solid var(--border);padding:28px 20px;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto}
+.sidebar::-webkit-scrollbar{width:3px}
+.sf-section{margin-bottom:28px}
+.sf-title{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sf-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.sf-cats{display:flex;flex-direction:column;gap:2px}
+.sf-cat{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:5px;font-size:13px;color:var(--text-secondary);transition:all .2s;cursor:pointer;border:none;background:none;width:100%;text-align:left}
+.sf-cat:hover,.sf-cat.active{background:var(--forge-dim);color:var(--forge)}
+.sf-cat-count{font-family:var(--font-mono);font-size:10px;color:var(--text-muted)}
+.sf-cat.active .sf-cat-count{color:var(--forge)}
+
+.price-range-wrap{padding:4px 2px}
+.price-labels{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);margin-bottom:10px}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;background:linear-gradient(90deg,var(--forge) var(--val,60%),rgba(255,255,255,.1) var(--val,60%));border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--forge);cursor:pointer;border:2px solid var(--bg-void);box-shadow:0 0 0 2px var(--forge)}
+
+.sf-brands{display:flex;flex-direction:column;gap:6px}
+.sf-brand{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text-secondary);cursor:pointer;padding:2px 0;transition:color .2s}
+.sf-brand:hover{color:var(--text-primary)}
+.sf-check{width:16px;height:16px;border:1px solid var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:10px;color:transparent}
+.sf-brand.checked .sf-check{background:var(--forge);border-color:var(--forge);color:#000}
+.sf-brand.checked{color:var(--text-primary)}
+
+.sf-ratings{display:flex;flex-direction:column;gap:5px}
+.sf-rating{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);cursor:pointer;padding:3px 0;transition:color .2s}
+.sf-rating:hover{color:var(--forge)}
+.sf-stars{color:var(--yellow);font-size:12px}
+
+/* MAIN */
+.shop-main{flex:1;padding:28px 32px}
+.shop-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.shop-results{font-size:13px;color:var(--text-secondary)}
+.shop-results strong{color:var(--text-primary)}
+.shop-sort-wrap{display:flex;align-items:center;gap:10px}
+.shop-sort{background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);padding:8px 14px;border-radius:4px;font-size:12px;font-family:var(--font-body);outline:none;cursor:pointer;transition:all .2s}
+.shop-sort:focus{border-color:var(--forge);color:var(--text-primary)}
+.view-toggle{display:flex;gap:4px}
+.vt-btn{width:32px;height:32px;background:var(--bg-card);border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);cursor:pointer;transition:all .2s;font-size:14px}
+.vt-btn.active,.vt-btn:hover{border-color:var(--forge);color:var(--forge);background:var(--forge-dim)}
+
+.active-filters{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.af-label{font-size:11px;color:var(--text-muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.08em}
+.af-tag{display:flex;align-items:center;gap:6px;background:var(--forge-dim);border:1px solid rgba(255,107,0,0.25);color:var(--forge);padding:4px 10px;border-radius:3px;font-size:11px;font-family:var(--font-mono);letter-spacing:.06em}
+.af-rm{background:none;border:none;color:var(--forge);font-size:14px;line-height:1;cursor:pointer;padding:0}
+.af-clear{font-size:11px;color:var(--text-muted);cursor:pointer;text-decoration:underline;transition:color .2s}
+.af-clear:hover{color:var(--red)}
+
+.products-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.products-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;display:none}
+.products-list{display:flex;flex-direction:column;gap:12px;display:none}
+
+/* product card */
+.p-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:all .3s;position:relative}
+.p-card:hover{border-color:rgba(255,107,0,0.3);transform:translateY(-5px);box-shadow:0 16px 48px rgba(0,0,0,.5),0 0 0 1px rgba(255,107,0,.1)}
+.p-img{height:180px;background:linear-gradient(145deg,var(--bg-deep),var(--bg-surface));display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.p-img-inner{font-size:64px;transition:transform .3s}
+.p-card:hover .p-img-inner{transform:scale(1.08) translateY(-4px)}
+.p-overlay{position:absolute;inset:0;background:rgba(5,5,10,.7);display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .25s;backdrop-filter:blur(4px)}
+.p-card:hover .p-overlay{opacity:1}
+.ov-btn{background:var(--forge);color:#000;border:none;padding:9px 16px;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;transition:background .2s}
+.ov-btn:hover{background:var(--forge-bright)}
+.ov-btn-g{background:rgba(255,255,255,.08);color:var(--text-primary);border:1px solid rgba(255,255,255,.15);padding:9px 12px;border-radius:6px;font-size:13px;cursor:pointer;transition:all .2s}
+.p-badges{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:5px;z-index:2}
+.bdg{padding:3px 7px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-family:var(--font-mono)}
+.bdg-hot{background:var(--forge);color:#000}
+.bdg-new{background:var(--cyan);color:#000}
+.bdg-sale{background:var(--red);color:#fff}
+.bdg-ltd{background:var(--purple);color:#fff}
+.bdg-best{background:var(--green);color:#000}
+.p-wish{position:absolute;top:10px;right:10px;width:28px;height:28px;background:rgba(0,0,0,.55);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-muted);cursor:pointer;transition:all .2s;z-index:2}
+.p-wish:hover,.p-wish.on{border-color:var(--red);color:var(--red)}
+.p-info{padding:14px 16px 16px}
+.p-brand{font-family:var(--font-mono);font-size:9px;color:var(--forge);text-transform:uppercase;letter-spacing:.14em;margin-bottom:4px}
+.p-name{font-size:13px;font-weight:600;color:var(--text-primary);line-height:1.3;margin-bottom:3px}
+.p-spec{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:9px}
+.p-stars{display:flex;align-items:center;gap:5px;margin-bottom:10px}
+.stars{color:var(--yellow);font-size:11px}
+.stars-n{font-size:10px;color:var(--text-muted)}
+.p-price-row{display:flex;align-items:flex-end;justify-content:space-between}
+.p-price-old{font-size:10px;color:var(--text-muted);text-decoration:line-through}
+.p-price{font-family:var(--font-display);font-size:22px;letter-spacing:.5px;line-height:1}
+.p-add{width:32px;height:32px;background:var(--forge);border:none;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#000;font-size:20px;font-weight:300;flex-shrink:0;cursor:pointer;transition:all .2s}
+.p-add:hover{background:var(--forge-bright);transform:scale(1.08)}
+
+/* LIST VIEW card */
+.p-card-list{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;gap:16px;align-items:center;transition:all .3s}
+.p-card-list:hover{border-color:rgba(255,107,0,0.25);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.pcl-img{width:80px;height:80px;background:var(--bg-surface);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0}
+.pcl-info{flex:1}
+.pcl-name{font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:3px}
+.pcl-spec{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:6px}
+.pcl-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pcl-price{font-family:var(--font-display);font-size:24px}
+.pcl-btn{background:var(--forge);color:#000;border:none;padding:8px 18px;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.05em}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:40px}
+.pg-btn{width:36px;height:36px;background:var(--bg-card);border:1px solid var(--border);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-secondary);cursor:pointer;transition:all .2s;font-family:var(--font-body)}
+.pg-btn:hover,.pg-btn.active{border-color:var(--forge);color:var(--forge);background:var(--forge-dim)}
+.pg-btn.active{background:var(--forge);color:#000;font-weight:700}
+.pg-dots{color:var(--text-muted);font-size:13px;padding:0 4px}
+
+/* BREADCRUMB */
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:12px;color:var(--text-muted)}
+.breadcrumb a{color:var(--text-muted);transition:color .2s}
+.breadcrumb a:hover{color:var(--forge)}
+.breadcrumb-sep{color:var(--text-muted);font-size:10px}
+.breadcrumb-cur{color:var(--text-secondary)}
+
+/* PROMO BANNER */
+.promo-banner{background:linear-gradient(135deg,rgba(255,107,0,.12),rgba(255,107,0,.04));border:1px solid rgba(255,107,0,.2);border-radius:8px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.promo-text{font-size:13px;color:var(--text-secondary)}
+.promo-text strong{color:var(--forge)}
+.promo-code{font-family:var(--font-mono);font-size:12px;background:var(--forge-dim);border:1px dashed rgba(255,107,0,.35);color:var(--forge);padding:5px 12px;border-radius:4px;letter-spacing:.1em}
+
+@media(max-width:1100px){.products-grid-4{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.sidebar{display:none}.shop-main{padding:20px}}
+@media(max-width:600px){.products-grid-4{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-hex"><span>⬡</span></div>
+    <span class="nav-logo-text">BUILD<em>FORGE</em></span>
+  </a>
+  <div class="nav-search-wrap">
+    <input class="nav-search" placeholder="Search GPUs, CPUs, RAM, SSDs..." type="text">
+    <svg class="nav-search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+  </div>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="shop.html" class="active">Shop</a></li>
+      <li><a href="build.html">Build PC</a></li>
+      <li><a href="#">Used Market</a></li>
+    </ul>
+    <button class="nav-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>
+    <a href="cart.html" class="nav-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span class="nav-badge">3</span></a>
+    <button class="nav-btn">Sign In</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sf-section">
+      <div class="sf-title">Categories</div>
+      <div class="sf-cats">
+        <button class="sf-cat active" onclick="setCat(this)"><span>🎮 Graphics Cards</span><span class="sf-cat-count">847</span></button>
+        <button class="sf-cat" onclick="setCat(this)"><span>⚡ Processors</span><span class="sf-cat-count">412</span></button>
+        <button class="sf-cat" onclick="setCat(this)"><span>🧠 Memory / RAM</span><span class="sf-cat-count">298</span></button>
+        <button class="sf-cat" onclick="setCat(this)"><span>💾 Storage / SSD</span><span class="sf-cat-count">563</span></button>
+        <button class="sf-cat" onclick="setCat(this)"><span>🏗️ Motherboards</span><span class="sf-cat-count">320</span></button>
+        <button class="sf-cat" onclick="setCat(this)"><span>🌡️ CPU Coolers</span><span class="sf-cat-count">189</span></button>
+        <button class="sf-cat" onclick="setCat(this)"><span>⚙️ Power Supplies</span><span class="sf-cat-count">245</span></button>
+        <button class="sf-cat" onclick="setCat(this)"><span>🗃️ PC Cases</span><span class="sf-cat-count">178</span></button>
+      </div>
+    </div>
+    <div class="sf-section">
+      <div class="sf-title">Price Range</div>
+      <div class="price-range-wrap">
+        <div class="price-labels"><span>₹0</span><span id="priceVal">₹1,20,000</span></div>
+        <input type="range" min="0" max="200000" value="120000" id="priceRange" oninput="updatePrice(this)">
+      </div>
+    </div>
+    <div class="sf-section">
+      <div class="sf-title">Brand</div>
+      <div class="sf-brands">
+        <label class="sf-brand checked" onclick="toggleBrand(this)"><span class="sf-check">✓</span>NVIDIA</label>
+        <label class="sf-brand checked" onclick="toggleBrand(this)"><span class="sf-check">✓</span>AMD</label>
+        <label class="sf-brand" onclick="toggleBrand(this)"><span class="sf-check"></span>INTEL</label>
+        <label class="sf-brand" onclick="toggleBrand(this)"><span class="sf-check"></span>G.SKILL</label>
+        <label class="sf-brand" onclick="toggleBrand(this)"><span class="sf-check"></span>CORSAIR</label>
+        <label class="sf-brand" onclick="toggleBrand(this)"><span class="sf-check"></span>SAMSUNG</label>
+        <label class="sf-brand" onclick="toggleBrand(this)"><span class="sf-check"></span>ASUS ROG</label>
+        <label class="sf-brand" onclick="toggleBrand(this)"><span class="sf-check"></span>MSI</label>
+      </div>
+    </div>
+    <div class="sf-section">
+      <div class="sf-title">Avg. Rating</div>
+      <div class="sf-ratings">
+        <label class="sf-rating"><input type="radio" name="rating" style="display:none"><span class="sf-stars">★★★★★</span> &amp; up</label>
+        <label class="sf-rating"><input type="radio" name="rating" style="display:none"><span class="sf-stars">★★★★☆</span> &amp; up</label>
+        <label class="sf-rating"><input type="radio" name="rating" style="display:none"><span class="sf-stars">★★★☆☆</span> &amp; up</label>
+      </div>
+    </div>
+    <div class="sf-section">
+      <div class="sf-title">Availability</div>
+      <div class="sf-brands">
+        <label class="sf-brand checked" onclick="toggleBrand(this)"><span class="sf-check">✓</span>In Stock</label>
+        <label class="sf-brand" onclick="toggleBrand(this)"><span class="sf-check"></span>Pre-order</label>
+        <label class="sf-brand" onclick="toggleBrand(this)"><span class="sf-check"></span>Used / Open Box</label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="shop-main">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="breadcrumb-sep">›</span>
+      <a href="shop.html">Shop</a><span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-cur">Graphics Cards</span>
+    </div>
+    <div class="promo-banner">
+      <div class="promo-text">🔥 Flash Sale: <strong>Extra 5% off</strong> on all NVIDIA products — ends in 02:14:38</div>
+      <div class="promo-code">FORGE05</div>
+    </div>
+    <div class="shop-topbar">
+      <div class="shop-results">Showing <strong>1–16</strong> of <strong>847</strong> results in <strong>Graphics Cards</strong></div>
+      <div class="shop-sort-wrap">
+        <select class="shop-sort">
+          <option>Sort: Featured</option>
+          <option>Price: Low to High</option>
+          <option>Price: High to Low</option>
+          <option>Newest First</option>
+          <option>Best Rated</option>
+          <option>Best Selling</option>
+        </select>
+        <div class="view-toggle">
+          <button class="vt-btn active" id="v4" onclick="setView('4')" title="4-column">⊞</button>
+          <button class="vt-btn" id="v3" onclick="setView('3')" title="3-column">▦</button>
+          <button class="vt-btn" id="vl" onclick="setView('l')" title="List">☰</button>
+        </div>
+      </div>
+    </div>
+    <div class="active-filters">
+      <span class="af-label">Filters:</span>
+      <span class="af-tag">NVIDIA <button class="af-rm" onclick="this.parentElement.remove()">×</button></span>
+      <span class="af-tag">AMD <button class="af-rm" onclick="this.parentElement.remove()">×</button></span>
+      <span class="af-tag">Under ₹1,20,000 <button class="af-rm" onclick="this.parentElement.remove()">×</button></span>
+      <span class="af-tag">In Stock <button class="af-rm" onclick="this.parentElement.remove()">×</button></span>
+      <span class="af-clear">Clear all</span>
+    </div>
+
+    <div class="products-grid-4" id="grid4">
+      <div class="p-card"><div class="p-img"><div class="p-img-inner">🎮</div><div class="p-badges"><span class="bdg bdg-hot">🔥 HOT</span><span class="bdg bdg-new">NEW</span></div><button class="p-wish" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡'">♡</button><div class="p-overlay"><button class="ov-btn" onclick="addCart(this)">Add to Cart</button><a href="product.html" class="ov-btn-g">👁 View</a></div></div><div class="p-info"><div class="p-brand">NVIDIA</div><div class="p-name"><a href="product.html" style="color:inherit">RTX 5090 Founders Edition</a></div><div class="p-spec">32GB GDDR7 · PCIe 5.0 · 600W</div><div class="p-stars"><span class="stars">★★★★★</span><span class="stars-n">(1,284)</span></div><div class="p-price-row"><div><div class="p-price">₹1,92,999</div></div><button class="p-add" onclick="addCart(this)">+</button></div></div></div>
+
+      <div class="p-card"><div class="p-img"><div class="p-img-inner">🎮</div><div class="p-badges"><span class="bdg bdg-best">BESTSELLER</span></div><button class="p-wish" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡'">♡</button><div class="p-overlay"><button class="ov-btn" onclick="addCart(this)">Add to Cart</button><a href="product.html" class="ov-btn-g">👁 View</a></div></div><div class="p-info"><div class="p-brand">NVIDIA</div><div class="p-name">RTX 4090 Ti 24GB OC</div><div class="p-spec">24GB GDDR6X · PCIe 4.0 · 450W</div><div class="p-stars"><span class="stars">★★★★★</span><span class="stars-n">(3,102)</span></div><div class="p-price-row"><div><div class="p-price-old">₹1,55,999</div><div class="p-price">₹1,39,999</div></div><button class="p-add" onclick="addCart(this)">+</button></div></div></div>
+
+      <div class="p-card"><div class="p-img"><div class="p-img-inner">🎮</div><div class="p-badges"><span class="bdg bdg-sale">−18%</span></div><button class="p-wish" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡'">♡</button><div class="p-overlay"><button class="ov-btn" onclick="addCart(this)">Add to Cart</button><a href="product.html" class="ov-btn-g">👁 View</a></div></div><div class="p-info"><div class="p-brand">AMD</div><div class="p-name">Radeon RX 9070 XT 16GB</div><div class="p-spec">16GB GDDR6 · PCIe 5.0 · 304W</div><div class="p-stars"><span class="stars">★★★★☆</span><span class="stars-n">(687)</span></div><div class="p-price-row"><div><div class="p-price-old">₹75,999</div><div class="p-price">₹62,999</div></div><button class="p-add" onclick="addCart(this)">+</button></div></div></div>
+
+      <div class="p-card"><div class="p-img"><div class="p-img-inner">🎮</div><div class="p-badges"><span class="bdg bdg-ltd">LIMITED</span></div><button class="p-wish" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡'">♡</button><div class="p-overlay"><button class="ov-btn" onclick="addCart(this)">Add to Cart</button><a href="product.html" class="ov-btn-g">👁 View</a></div></div><div class="p-info"><div class="p-brand">NVIDIA</div><div class="p-name">RTX 5080 16GB GDDR7</div><div class="p-spec">16GB GDDR7 · PCIe 5.0 · 360W</div><div class="p-stars"><span class="stars">★★★★★</span><span class="stars-n">(542)</span></div><div class="p-price-row"><div><div class="p-price">₹1,10,999</div></div><button class="p-add" onclick="addCart(this)">+</button></div></div></div>
+
+      <div class="p-card"><div class="p-img"><div class="p-img-inner">🎮</div><div class="p-badges"><span class="bdg bdg-new">NEW</span></div><button class="p-wish" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡'">♡</button><div class="p-overlay"><button class="ov-btn" onclick="addCart(this)">Add to Cart</button><a href="product.html" class="ov-btn-g">👁 View</a></div></div><div class="p-info"><div class="p-brand">AMD</div><div class="p-name">Radeon RX 9080 20GB</div><div class="p-spec">20GB GDDR6 · PCIe 5.0 · 350W</div><div class="p-stars"><span class="stars">★★★★★</span><span class="stars-n">(198)</span></div><div class="p-price-row"><div><div class="p-price">₹88,999</div></div><button class="p-add" onclick="addCart(this)">+</button></div></div></div>
+
+      <div class="p-card"><div class="p-img"><div class="p-img-inner">🎮</div><div class="p-badges"><span class="bdg bdg-sale">−22%</span></div><button class="p-wish" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡'">♡</button><div class="p-overlay"><button class="ov-btn" onclick="addCart(this)">Add to Cart</button><a href="product.html" class="ov-btn-g">👁 View</a></div></div><div class="p-info"><div class="p-brand">NVIDIA</div><div class="p-name">RTX 4080 Super 16GB</div><div class="p-spec">16GB GDDR6X · PCIe 4.0 · 320W</div><div class="p-stars"><span class="stars">★★★★★</span><span class="stars-n">(2,047)</span></div><div class="p-price-row"><div><div class="p-price-old">₹99,999</div><div class="p-price">₹77,999</div></div><button class="p-add" onclick="addCart(this)">+</button></div></div></div>
+
+      <div class="p-card"><div class="p-img"><div class="p-img-inner">🎮</div><button class="p-wish" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡'">♡</button><div class="p-overlay"><button class="ov-btn" onclick="addCart(this)">Add to Cart</button><a href="product.html" class="ov-btn-g">👁 View</a></div></div><div class="p-info"><div class="p-brand">AMD</div><div class="p-name">Radeon RX 9070 16GB</div><div class="p-spec">16GB GDDR6 · PCIe 5.0 · 220W</div><div class="p-stars"><span class="stars">★★★★☆</span><span class="stars-n">(341)</span></div><div class="p-price-row"><div><div class="p-price">₹52,999</div></div><button class="p-add" onclick="addCart(this)">+</button></div></div></div>
+
+      <div class="p-card"><div class="p-img"><div class="p-img-inner">🎮</div><div class="p-badges"><span class="bdg bdg-best">BESTSELLER</span></div><button class="p-wish" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡'">♡</button><div class="p-overlay"><button class="ov-btn" onclick="addCart(this)">Add to Cart</button><a href="product.html" class="ov-btn-g">👁 View</a></div></div><div class="p-info"><div class="p-brand">NVIDIA</div><div class="p-name">RTX 4070 Ti Super 16GB</div><div class="p-spec">16GB GDDR6X · PCIe 4.0 · 285W</div><div class="p-stars"><span class="stars">★★★★★</span><span class="stars-n">(4,892)</span></div><div class="p-price-row"><div><div class="p-price">₹62,999</div></div><button class="p-add" onclick="addCart(this)">+</button></div></div></div>
+    </div>
+
+    <div class="products-grid-3" id="grid3">
+      <!-- same cards shown when 3-col view selected -->
+    </div>
+
+    <div class="products-list" id="gridL">
+      <div class="p-card-list"><div class="pcl-img">🎮</div><div class="pcl-info"><div class="p-brand">NVIDIA</div><div class="pcl-name">RTX 5090 Founders Edition</div><div class="pcl-spec">32GB GDDR7 · PCIe 5.0 · 600W TDP · 2.91GHz Boost</div><div class="p-stars"><span class="stars">★★★★★</span><span class="stars-n">(1,284)</span></div></div><div class="pcl-right"><div class="pcl-price">₹1,92,999</div><button class="pcl-btn" onclick="addCart(this)">Add to Cart</button></div></div>
+      <div class="p-card-list"><div class="pcl-img">🎮</div><div class="pcl-info"><div class="p-brand">NVIDIA</div><div class="pcl-name">RTX 4090 Ti 24GB OC</div><div class="pcl-spec">24GB GDDR6X · PCIe 4.0 · 450W TDP</div><div class="p-stars"><span class="stars">★★★★★</span><span class="stars-n">(3,102)</span></div></div><div class="pcl-right"><div class="pcl-price">₹1,39,999</div><button class="pcl-btn" onclick="addCart(this)">Add to Cart</button></div></div>
+    </div>
+
+    <div class="pagination">
+      <button class="pg-btn">‹</button>
+      <button class="pg-btn active">1</button>
+      <button class="pg-btn" onclick="setPage(this)">2</button>
+      <button class="pg-btn" onclick="setPage(this)">3</button>
+      <span class="pg-dots">…</span>
+      <button class="pg-btn" onclick="setPage(this)">53</button>
+      <button class="pg-btn">›</button>
+    </div>
+  </main>
+</div>
+
+<script>
+function setCat(el){document.querySelectorAll('.sf-cat').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+function toggleBrand(el){el.classList.toggle('checked');el.querySelector('.sf-check').textContent=el.classList.contains('checked')?'✓':''}
+function updatePrice(el){const v=parseInt(el.value);document.getElementById('priceVal').textContent='₹'+v.toLocaleString('en-IN');const pct=(v/200000*100)+'%';el.style.setProperty('--val',pct)}
+function setView(v){
+  document.getElementById('grid4').style.display=v==='4'?'grid':'none';
+  document.getElementById('grid3').style.display=v==='3'?'grid':'none';
+  document.getElementById('gridL').style.display=v==='l'?'flex':'none';
+  ['v4','v3','vl'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('v'+v).classList.add('active');
+}
+function setPage(el){document.querySelectorAll('.pg-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+function addCart(btn){const orig=btn.textContent||btn.innerHTML;btn.textContent='✓';setTimeout(()=>{btn.textContent=orig||'+'},1000)}
+</script>
+</body>
+</html>"""
+
+with open('/mnt/user-data/outputs/shop.html', 'w') as f:
+    f.write(shop_html)
+print(f"shop.html: {len(shop_html)} bytes")
+PYEOF
+Output
+
+shop.html: 30599 bytes

@@ -1,0 +1,525 @@
+thon3 << 'PYEOF'
+build_html = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Build Your PC — BuildForge</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg-void:#050507;--bg-deep:#080810;--bg-surface:#0d0d18;--bg-card:#11111c;--bg-elevated:#171726;--border:rgba(255,255,255,0.07);--border-bright:rgba(255,255,255,0.13);--forge:#ff6b00;--forge-dim:rgba(255,107,0,0.1);--forge-bright:#ff8533;--cyan:#00d4ff;--cyan-dim:rgba(0,212,255,0.08);--green:#00ff88;--green-dim:rgba(0,255,136,0.08);--red:#ff3b3b;--yellow:#ffc107;--purple:#9b5de5;--text-primary:#eeeef8;--text-secondary:#8888aa;--text-muted:#52526a;--font-display:'Bebas Neue',sans-serif;--font-body:'DM Sans',sans-serif;--font-mono:'JetBrains Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg-void);color:var(--text-primary);font-family:var(--font-body);font-size:15px;line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg-void)}::-webkit-scrollbar-thumb{background:var(--forge);border-radius:2px}
+a{text-decoration:none;color:inherit}button{font-family:var(--font-body);cursor:pointer}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:0 40px;height:68px;background:rgba(5,5,7,0.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo-hex{width:32px;height:32px;background:var(--forge);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.nav-logo-hex::after{content:'';position:absolute;inset:3px;background:var(--bg-void);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)}
+.nav-logo-hex span{position:relative;z-index:1;font-size:12px}
+.nav-logo-text{font-family:var(--font-display);font-size:22px;letter-spacing:2px}
+.nav-logo-text em{color:var(--forge);font-style:normal}
+.nav-center{display:flex;align-items:center;gap:6px;justify-content:center}
+.nav-step{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.08em}
+.nav-step.active{color:var(--forge)}
+.nav-step.done{color:var(--green)}
+.nav-step-num{width:22px;height:22px;border-radius:50%;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.nav-step.done .nav-step-num{background:var(--green);border-color:var(--green);color:#000}
+.nav-step.active .nav-step-num{background:var(--forge);border-color:var(--forge);color:#000}
+.nav-step-arrow{color:var(--text-muted);font-size:12px;margin:0 2px}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-save-btn{background:none;border:1px solid var(--border-bright);color:var(--text-secondary);padding:7px 16px;border-radius:4px;font-size:12px;font-weight:500;transition:all .2s}
+.nav-save-btn:hover{border-color:var(--forge);color:var(--forge)}
+.nav-price-pill{background:var(--bg-elevated);border:1px solid var(--border-bright);border-radius:100px;padding:6px 16px;font-family:var(--font-mono);font-size:12px;color:var(--text-secondary)}
+.nav-price-pill strong{color:var(--forge);font-family:var(--font-display);font-size:16px}
+
+/* LAYOUT */
+.build-layout{display:grid;grid-template-columns:1fr 400px;min-height:calc(100vh - 68px);margin-top:68px}
+
+/* LEFT: COMPONENT PICKER */
+.picker-col{padding:32px 36px;overflow-y:auto;background:var(--bg-void)}
+.picker-col::-webkit-scrollbar{width:3px}
+
+.build-hero{margin-bottom:36px}
+.build-hero-eyebrow{font-family:var(--font-mono);font-size:10px;color:var(--forge);letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.build-hero-eyebrow::before{content:'';width:18px;height:1px;background:var(--forge)}
+.build-hero-title{font-family:var(--font-display);font-size:clamp(40px,5vw,64px);letter-spacing:1.5px;line-height:.95;margin-bottom:12px}
+.build-hero-title em{color:var(--forge);font-style:normal}
+.build-hero-sub{font-size:14px;color:var(--text-secondary);line-height:1.7;max-width:520px}
+
+/* PRESET BUILDS */
+.presets{display:flex;gap:10px;margin-bottom:36px;flex-wrap:wrap}
+.preset-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px 18px;cursor:pointer;transition:all .25s;text-align:left}
+.preset-card:hover,.preset-card.active{border-color:var(--forge);background:var(--forge-dim)}
+.preset-card.active .pc-name{color:var(--forge)}
+.pc-icon{font-size:20px;margin-bottom:6px}
+.pc-name{font-size:12px;font-weight:700;color:var(--text-primary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;transition:color .2s}
+.pc-budget{font-family:var(--font-mono);font-size:11px;color:var(--text-muted)}
+
+/* COMPONENT SLOTS */
+.slots{display:flex;flex-direction:column;gap:6px}
+.slot{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:all .25s}
+.slot.filled{border-color:rgba(255,107,0,0.2)}
+.slot-header{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;transition:background .2s}
+.slot-header:hover{background:rgba(255,255,255,0.02)}
+.slot-icon{width:40px;height:40px;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:all .25s}
+.slot.filled .slot-icon{background:var(--forge-dim);border-color:rgba(255,107,0,0.25)}
+.slot-type{font-family:var(--font-mono);font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.12em}
+.slot-name{font-size:13px;font-weight:600;color:var(--text-primary);margin-top:2px}
+.slot-spec{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-top:1px}
+.slot-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.slot-price{font-family:var(--font-display);font-size:18px;color:var(--text-primary)}
+.slot-compat{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.slot-compat.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+.slot-compat.warn{background:var(--yellow);box-shadow:0 0 6px var(--yellow)}
+.slot-compat.empty{background:var(--text-muted)}
+.slot-toggle{color:var(--text-muted);font-size:12px;transition:transform .25s}
+.slot.open .slot-toggle{transform:rotate(180deg)}
+.slot-action{padding:4px 12px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:.04em;border:none;transition:all .2s;text-transform:uppercase}
+.slot-action.choose{background:var(--forge);color:#000}
+.slot-action.choose:hover{background:var(--forge-bright)}
+.slot-action.change{background:none;border:1px solid rgba(255,107,0,0.35);color:var(--forge)}
+.slot-action.change:hover{background:var(--forge-dim)}
+
+/* SLOT PICKER PANEL */
+.slot-picker{display:none;border-top:1px solid var(--border);padding:16px 18px;background:var(--bg-surface)}
+.slot.open .slot-picker{display:block}
+.sp-search{width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:9px 14px;color:var(--text-primary);font-size:13px;font-family:var(--font-body);outline:none;margin-bottom:12px;transition:all .25s}
+.sp-search:focus{border-color:var(--forge)}
+.sp-search::placeholder{color:var(--text-muted)}
+.sp-options{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto}
+.sp-options::-webkit-scrollbar{width:3px}
+.sp-opt{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg-card);border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:all .2s}
+.sp-opt:hover{border-color:rgba(255,107,0,0.3);background:var(--bg-elevated)}
+.sp-opt.selected{border-color:var(--forge);background:var(--forge-dim)}
+.sp-opt-icon{font-size:22px;flex-shrink:0;width:36px;text-align:center}
+.sp-opt-info{flex:1}
+.sp-opt-name{font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:2px}
+.sp-opt-spec{font-family:var(--font-mono);font-size:10px;color:var(--text-muted)}
+.sp-opt-price{font-family:var(--font-display);font-size:16px;color:var(--text-primary);flex-shrink:0}
+.sp-opt-add{background:var(--forge);color:#000;border:none;padding:5px 12px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;text-transform:uppercase;flex-shrink:0}
+.sp-opt-add:hover{background:var(--forge-bright)}
+.sp-opt.selected .sp-opt-add{background:var(--green);color:#000}
+
+/* RIGHT: SUMMARY PANEL */
+.summary-col{background:var(--bg-deep);border-left:1px solid var(--border);padding:28px 24px;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto;display:flex;flex-direction:column}
+.summary-col::-webkit-scrollbar{width:3px}
+
+.sum-title{font-family:var(--font-display);font-size:22px;letter-spacing:1.5px;margin-bottom:6px}
+.sum-build-name{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.sum-name-input{background:none;border:none;border-bottom:1px solid var(--border);color:var(--text-primary);font-family:var(--font-display);font-size:16px;letter-spacing:1px;padding:2px 0;outline:none;flex:1;transition:border-color .2s}
+.sum-name-input:focus{border-color:var(--forge)}
+.sum-name-edit{font-size:12px;color:var(--text-muted);cursor:pointer;transition:color .2s}
+.sum-name-edit:hover{color:var(--forge)}
+
+.sum-parts{display:flex;flex-direction:column;gap:1px;margin-bottom:18px;background:var(--border);border-radius:8px;overflow:hidden}
+.sum-part{background:var(--bg-card);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sum-part-left{display:flex;align-items:center;gap:8px}
+.sum-part-icon{font-size:14px;width:24px;text-align:center;flex-shrink:0}
+.sum-part-type{font-size:9px;font-family:var(--font-mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em}
+.sum-part-name{font-size:11px;color:var(--text-primary);font-weight:500;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum-part-empty{font-size:11px;color:var(--text-muted);font-style:italic}
+.sum-part-price{font-family:var(--font-display);font-size:14px;color:var(--text-primary);flex-shrink:0}
+.sum-part-price.empty{color:var(--text-muted);font-size:11px;font-family:var(--font-body)}
+
+/* COMPAT SECTION */
+.compat-box{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px}
+.compat-title{font-family:var(--font-mono);font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
+.compat-row{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11px;color:var(--text-secondary)}
+.compat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.cd-ok{background:var(--green);box-shadow:0 0 5px var(--green)}
+.cd-warn{background:var(--yellow);box-shadow:0 0 5px var(--yellow)}
+.cd-info{background:var(--cyan);box-shadow:0 0 5px var(--cyan)}
+
+/* FPS BOX */
+.fps-box{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px}
+.fps-title{font-family:var(--font-mono);font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.fps-res-toggle{color:var(--forge);cursor:pointer;font-size:9px}
+.fps-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:11px;color:var(--text-secondary)}
+.fps-bar-wrap{flex:1;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;margin:0 8px;overflow:hidden}
+.fps-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--forge),var(--forge-bright));transition:width .8s}
+.fps-val{font-family:var(--font-mono);font-size:11px;color:var(--green);min-width:48px;text-align:right}
+
+/* POWER + WATTAGE */
+.power-box{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px}
+.power-title{font-family:var(--font-mono);font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
+.power-bar-wrap{height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.power-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--yellow));width:72%;transition:width 1s}
+.power-labels{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text-muted)}
+
+/* TOTALS */
+.sum-totals{margin-top:auto;padding-top:16px;border-top:1px solid var(--border)}
+.sum-line{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:13px;color:var(--text-secondary)}
+.sum-line.total{padding-top:12px;border-top:1px solid var(--border);margin-top:6px}
+.sum-line.total .sum-line-label{font-family:var(--font-display);font-size:16px;letter-spacing:1px;color:var(--text-primary)}
+.sum-line.total .sum-line-val{font-family:var(--font-display);font-size:32px;letter-spacing:1px}
+.sum-line.total .sum-line-val span{color:var(--forge)}
+.sum-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.btn-order{background:var(--forge);color:#000;border:none;padding:14px;border-radius:6px;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;width:100%;transition:all .25s;position:relative;overflow:hidden}
+.btn-order::before{content:'';position:absolute;top:0;left:-120%;width:60%;height:100%;background:rgba(255,255,255,.18);transform:skewX(-20deg);transition:left .5s}
+.btn-order:hover::before{left:130%}
+.btn-order:hover{background:var(--forge-bright);box-shadow:0 8px 28px rgba(255,107,0,.4)}
+.btn-save-build{background:none;border:1px solid var(--border-bright);color:var(--text-secondary);padding:11px;border-radius:6px;font-size:12px;font-weight:600;width:100%;transition:all .2s;text-transform:uppercase;letter-spacing:.06em}
+.btn-save-build:hover{border-color:var(--cyan);color:var(--cyan)}
+.sum-share{display:flex;gap:8px}
+.share-btn{flex:1;background:none;border:1px solid var(--border);color:var(--text-muted);padding:8px;border-radius:5px;font-size:11px;cursor:pointer;transition:all .2s;text-align:center}
+.share-btn:hover{border-color:var(--forge);color:var(--forge)}
+
+@media(max-width:1100px){.build-layout{grid-template-columns:1fr}.summary-col{position:static;height:auto;border-left:none;border-top:1px solid var(--border)}}
+@media(max-width:600px){.picker-col{padding:20px}.presets{overflow-x:auto;flex-wrap:nowrap}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="nav-logo-hex"><span>⬡</span></div><span class="nav-logo-text">BUILD<em>FORGE</em></span></a>
+  <div class="nav-center">
+    <div class="nav-step done"><span class="nav-step-num">✓</span>Use Case</div>
+    <span class="nav-step-arrow">›</span>
+    <div class="nav-step done"><span class="nav-step-num">✓</span>CPU</div>
+    <span class="nav-step-arrow">›</span>
+    <div class="nav-step active"><span class="nav-step-num">3</span>GPU</div>
+    <span class="nav-step-arrow">›</span>
+    <div class="nav-step"><span class="nav-step-num">4</span>Memory</div>
+    <span class="nav-step-arrow">›</span>
+    <div class="nav-step"><span class="nav-step-num">5</span>Storage</div>
+    <span class="nav-step-arrow">›</span>
+    <div class="nav-step"><span class="nav-step-num">6</span>Review</div>
+  </div>
+  <div class="nav-right">
+    <button class="nav-save-btn">💾 Save Build</button>
+    <div class="nav-price-pill">Total: <strong id="navTotal">₹2,71,495</strong></div>
+  </div>
+</nav>
+
+<div class="build-layout">
+  <!-- LEFT: PICKER -->
+  <div class="picker-col">
+    <div class="build-hero">
+      <div class="build-hero-eyebrow">Intelligent PC Configurator</div>
+      <h1 class="build-hero-title">BUILD YOUR<br><em>DREAM PC</em></h1>
+      <p class="build-hero-sub">Select components below. Compatibility is checked automatically — we'll warn you if something doesn't match.</p>
+    </div>
+
+    <div class="presets">
+      <button class="preset-card" onclick="setPreset(this,'Budget Gaming')"><div class="pc-icon">🎯</div><div class="pc-name">Budget Gaming</div><div class="pc-budget">~₹80,000</div></button>
+      <button class="preset-card active" onclick="setPreset(this,'High-End Gaming')"><div class="pc-icon">🎮</div><div class="pc-name">High-End Gaming</div><div class="pc-budget">~₹2,70,000</div></button>
+      <button class="preset-card" onclick="setPreset(this,'Enthusiast')"><div class="pc-icon">🏆</div><div class="pc-name">Enthusiast</div><div class="pc-budget">~₹4,00,000</div></button>
+      <button class="preset-card" onclick="setPreset(this,'Workstation')"><div class="pc-icon">🎨</div><div class="pc-name">Workstation</div><div class="pc-budget">~₹3,50,000</div></button>
+      <button class="preset-card" onclick="setPreset(this,'Mini ITX')"><div class="pc-icon">📦</div><div class="pc-name">Mini ITX</div><div class="pc-budget">~₹1,50,000</div></button>
+    </div>
+
+    <div class="slots" id="slotsContainer">
+
+      <!-- CPU SLOT -->
+      <div class="slot filled" id="slot-cpu">
+        <div class="slot-header" onclick="toggleSlot('slot-cpu')">
+          <div class="slot-icon">⚡</div>
+          <div>
+            <div class="slot-type">Processor (CPU)</div>
+            <div class="slot-name">AMD Ryzen 9 9950X</div>
+            <div class="slot-spec">16C/32T · 5.7GHz · AM5 · 170W</div>
+          </div>
+          <div class="slot-right">
+            <div class="slot-compat ok"></div>
+            <div class="slot-price">₹64,999</div>
+            <button class="slot-action change">Change</button>
+            <span class="slot-toggle">▼</span>
+          </div>
+        </div>
+        <div class="slot-picker">
+          <input class="sp-search" placeholder="Search CPUs…" type="text">
+          <div class="sp-options">
+            <div class="sp-opt selected" onclick="selectPart(this,'slot-cpu','AMD Ryzen 9 9950X','16C/32T · 5.7GHz · AM5','64999')"><span class="sp-opt-icon">⚡</span><div class="sp-opt-info"><div class="sp-opt-name">AMD Ryzen 9 9950X</div><div class="sp-opt-spec">16C/32T · 5.7GHz · AM5 · 170W</div></div><span class="sp-opt-price">₹64,999</span><button class="sp-opt-add">✓ Selected</button></div>
+            <div class="sp-opt" onclick="selectPart(this,'slot-cpu','Intel Core i9-14900K','24C/32T · 6.0GHz · LGA1700','49499')"><span class="sp-opt-icon">⚡</span><div class="sp-opt-info"><div class="sp-opt-name">Intel Core i9-14900K</div><div class="sp-opt-spec">24C/32T · 6.0GHz · LGA1700 · 125W</div></div><span class="sp-opt-price">₹49,499</span><button class="sp-opt-add">Select</button></div>
+            <div class="sp-opt" onclick="selectPart(this,'slot-cpu','AMD Ryzen 7 9700X','8C/16T · 5.5GHz · AM5','32999')"><span class="sp-opt-icon">⚡</span><div class="sp-opt-info"><div class="sp-opt-name">AMD Ryzen 7 9700X</div><div class="sp-opt-spec">8C/16T · 5.5GHz · AM5 · 65W</div></div><span class="sp-opt-price">₹32,999</span><button class="sp-opt-add">Select</button></div>
+            <div class="sp-opt" onclick="selectPart(this,'slot-cpu','Intel Core i7-14700K','20C/28T · 5.6GHz · LGA1700','34999')"><span class="sp-opt-icon">⚡</span><div class="sp-opt-info"><div class="sp-opt-name">Intel Core i7-14700K</div><div class="sp-opt-spec">20C/28T · 5.6GHz · LGA1700 · 125W</div></div><span class="sp-opt-price">₹34,999</span><button class="sp-opt-add">Select</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GPU SLOT -->
+      <div class="slot open" id="slot-gpu">
+        <div class="slot-header" onclick="toggleSlot('slot-gpu')">
+          <div class="slot-icon">🎮</div>
+          <div>
+            <div class="slot-type">Graphics Card (GPU)</div>
+            <div class="slot-name" id="gpu-name">— Choose a GPU</div>
+            <div class="slot-spec" id="gpu-spec">Required for gaming / rendering</div>
+          </div>
+          <div class="slot-right">
+            <div class="slot-compat empty" id="gpu-compat"></div>
+            <div class="slot-price" id="gpu-price" style="color:var(--text-muted);font-size:12px">Not selected</div>
+            <button class="slot-action choose" id="gpu-btn">Choose</button>
+            <span class="slot-toggle">▼</span>
+          </div>
+        </div>
+        <div class="slot-picker">
+          <input class="sp-search" placeholder="Search GPUs…" type="text">
+          <div class="sp-options">
+            <div class="sp-opt" onclick="selectPart(this,'slot-gpu','NVIDIA RTX 5090 FE 32GB','32GB GDDR7 · PCIe 5.0 · 600W','192999')"><span class="sp-opt-icon">🎮</span><div class="sp-opt-info"><div class="sp-opt-name">NVIDIA RTX 5090 FE 32GB</div><div class="sp-opt-spec">32GB GDDR7 · 2.91GHz · 600W TDP</div></div><span class="sp-opt-price">₹1,92,999</span><button class="sp-opt-add">Select</button></div>
+            <div class="sp-opt" onclick="selectPart(this,'slot-gpu','NVIDIA RTX 5080 16GB','16GB GDDR7 · PCIe 5.0 · 360W','110999')"><span class="sp-opt-icon">🎮</span><div class="sp-opt-info"><div class="sp-opt-name">NVIDIA RTX 5080 16GB GDDR7</div><div class="sp-opt-spec">16GB GDDR7 · 2.62GHz · 360W TDP</div></div><span class="sp-opt-price">₹1,10,999</span><button class="sp-opt-add">Select</button></div>
+            <div class="sp-opt" onclick="selectPart(this,'slot-gpu','AMD RX 9070 XT 16GB','16GB GDDR6 · PCIe 5.0 · 304W','62999')"><span class="sp-opt-icon">🎮</span><div class="sp-opt-info"><div class="sp-opt-name">AMD Radeon RX 9070 XT 16GB</div><div class="sp-opt-spec">16GB GDDR6 · 2.97GHz · 304W TDP</div></div><span class="sp-opt-price">₹62,999</span><button class="sp-opt-add">Select</button></div>
+            <div class="sp-opt" onclick="selectPart(this,'slot-gpu','NVIDIA RTX 4070 Ti Super','16GB GDDR6X · PCIe 4.0 · 285W','62999')"><span class="sp-opt-icon">🎮</span><div class="sp-opt-info"><div class="sp-opt-name">NVIDIA RTX 4070 Ti Super</div><div class="sp-opt-spec">16GB GDDR6X · 2.61GHz · 285W TDP</div></div><span class="sp-opt-price">₹62,999</span><button class="sp-opt-add">Select</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOTHERBOARD SLOT -->
+      <div class="slot filled" id="slot-mb">
+        <div class="slot-header" onclick="toggleSlot('slot-mb')">
+          <div class="slot-icon">🏗️</div>
+          <div>
+            <div class="slot-type">Motherboard</div>
+            <div class="slot-name">ASUS ROG Crosshair X870E Hero</div>
+            <div class="slot-spec">AM5 · DDR5 · PCIe 5.0 · Wi-Fi 7 · ATX</div>
+          </div>
+          <div class="slot-right">
+            <div class="slot-compat ok"></div>
+            <div class="slot-price">₹52,999</div>
+            <button class="slot-action change">Change</button>
+            <span class="slot-toggle">▼</span>
+          </div>
+        </div>
+        <div class="slot-picker">
+          <input class="sp-search" placeholder="Search motherboards…" type="text">
+          <div class="sp-options">
+            <div class="sp-opt selected"><span class="sp-opt-icon">🏗️</span><div class="sp-opt-info"><div class="sp-opt-name">ASUS ROG Crosshair X870E Hero</div><div class="sp-opt-spec">AM5 · DDR5 · PCIe 5.0 · Wi-Fi 7</div></div><span class="sp-opt-price">₹52,999</span><button class="sp-opt-add">✓ Selected</button></div>
+            <div class="sp-opt"><span class="sp-opt-icon">🏗️</span><div class="sp-opt-info"><div class="sp-opt-name">MSI MEG X870E ACE</div><div class="sp-opt-spec">AM5 · DDR5 · PCIe 5.0 · Wi-Fi 7</div></div><span class="sp-opt-price">₹48,999</span><button class="sp-opt-add">Select</button></div>
+            <div class="sp-opt"><span class="sp-opt-icon">🏗️</span><div class="sp-opt-info"><div class="sp-opt-name">Gigabyte X870E AORUS Master</div><div class="sp-opt-spec">AM5 · DDR5 · PCIe 5.0 · Wi-Fi 7</div></div><span class="sp-opt-price">₹44,999</span><button class="sp-opt-add">Select</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAM SLOT -->
+      <div class="slot filled" id="slot-ram">
+        <div class="slot-header" onclick="toggleSlot('slot-ram')">
+          <div class="slot-icon">🧠</div>
+          <div>
+            <div class="slot-type">Memory (RAM)</div>
+            <div class="slot-name">G.Skill Trident Z5 RGB DDR5-7200</div>
+            <div class="slot-spec">32GB (2×16GB) · CL36 · XMP 3.0</div>
+          </div>
+          <div class="slot-right">
+            <div class="slot-compat ok"></div>
+            <div class="slot-price">₹24,999</div>
+            <button class="slot-action change">Change</button>
+            <span class="slot-toggle">▼</span>
+          </div>
+        </div>
+        <div class="slot-picker">
+          <input class="sp-search" placeholder="Search RAM…" type="text">
+          <div class="sp-options">
+            <div class="sp-opt selected"><span class="sp-opt-icon">🧠</span><div class="sp-opt-info"><div class="sp-opt-name">G.Skill Trident Z5 DDR5-7200 32GB</div><div class="sp-opt-spec">2×16GB · CL36 · XMP 3.0 · RGB</div></div><span class="sp-opt-price">₹24,999</span><button class="sp-opt-add">✓ Selected</button></div>
+            <div class="sp-opt"><span class="sp-opt-icon">🧠</span><div class="sp-opt-info"><div class="sp-opt-name">Corsair Dominator Titanium 64GB</div><div class="sp-opt-spec">2×32GB · DDR5-6400 · CL32 · RGB</div></div><span class="sp-opt-price">₹38,499</span><button class="sp-opt-add">Select</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SSD SLOT -->
+      <div class="slot filled" id="slot-ssd">
+        <div class="slot-header" onclick="toggleSlot('slot-ssd')">
+          <div class="slot-icon">💾</div>
+          <div>
+            <div class="slot-type">Primary Storage (SSD)</div>
+            <div class="slot-name">Samsung 990 Pro 2TB NVMe</div>
+            <div class="slot-spec">7,450 MB/s Read · PCIe 4.0 · M.2 2280</div>
+          </div>
+          <div class="slot-right">
+            <div class="slot-compat ok"></div>
+            <div class="slot-price">₹15,499</div>
+            <button class="slot-action change">Change</button>
+            <span class="slot-toggle">▼</span>
+          </div>
+        </div>
+        <div class="slot-picker">
+          <input class="sp-search" placeholder="Search SSDs…" type="text">
+          <div class="sp-options">
+            <div class="sp-opt selected"><span class="sp-opt-icon">💾</span><div class="sp-opt-info"><div class="sp-opt-name">Samsung 990 Pro 2TB NVMe</div><div class="sp-opt-spec">7,450 MB/s · PCIe 4.0 · M.2 2280</div></div><span class="sp-opt-price">₹15,499</span><button class="sp-opt-add">✓ Selected</button></div>
+            <div class="sp-opt"><span class="sp-opt-icon">💾</span><div class="sp-opt-info"><div class="sp-opt-name">WD Black SN850X 4TB</div><div class="sp-opt-spec">7,300 MB/s · PCIe 4.0 · PS5 Ready</div></div><span class="sp-opt-price">₹22,999</span><button class="sp-opt-add">Select</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PSU SLOT -->
+      <div class="slot filled" id="slot-psu">
+        <div class="slot-header" onclick="toggleSlot('slot-psu')">
+          <div class="slot-icon">⚙️</div>
+          <div>
+            <div class="slot-type">Power Supply (PSU)</div>
+            <div class="slot-name">Corsair HX1000i 1000W</div>
+            <div class="slot-spec">80+ Platinum · Modular · ATX 3.1</div>
+          </div>
+          <div class="slot-right">
+            <div class="slot-compat warn"></div>
+            <div class="slot-price">₹22,999</div>
+            <button class="slot-action change">Change</button>
+            <span class="slot-toggle">▼</span>
+          </div>
+        </div>
+        <div class="slot-picker">
+          <input class="sp-search" placeholder="Search PSUs…" type="text">
+          <div class="sp-options">
+            <div class="sp-opt selected"><span class="sp-opt-icon">⚙️</span><div class="sp-opt-info"><div class="sp-opt-name">Corsair HX1000i 1000W</div><div class="sp-opt-spec">80+ Platinum · Modular · ATX 3.1</div></div><span class="sp-opt-price">₹22,999</span><button class="sp-opt-add">✓ Selected</button></div>
+            <div class="sp-opt"><span class="sp-opt-icon">⚙️</span><div class="sp-opt-info"><div class="sp-opt-name">be quiet! Dark Power 13 1000W</div><div class="sp-opt-spec">80+ Titanium · Modular · ATX 3.0</div></div><span class="sp-opt-price">₹24,999</span><button class="sp-opt-add">Select</button></div>
+            <div class="sp-opt"><span class="sp-opt-icon">⚙️</span><div class="sp-opt-info"><div class="sp-opt-name">Corsair AX1600i 1600W</div><div class="sp-opt-spec">80+ Titanium · Modular · PCIe 5.1</div></div><span class="sp-opt-price">₹28,499</span><button class="sp-opt-add">Select</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASE SLOT -->
+      <div class="slot" id="slot-case">
+        <div class="slot-header" onclick="toggleSlot('slot-case')">
+          <div class="slot-icon">🗃️</div>
+          <div>
+            <div class="slot-type">PC Case</div>
+            <div class="slot-name">— Choose a Case</div>
+            <div class="slot-spec">Optional — we can source one for you</div>
+          </div>
+          <div class="slot-right">
+            <div class="slot-compat empty"></div>
+            <div class="slot-price" style="color:var(--text-muted);font-size:12px">Not selected</div>
+            <button class="slot-action choose">Choose</button>
+            <span class="slot-toggle">▼</span>
+          </div>
+        </div>
+        <div class="slot-picker">
+          <input class="sp-search" placeholder="Search cases…" type="text">
+          <div class="sp-options">
+            <div class="sp-opt" onclick="selectPart(this,'slot-case','Lian Li O11D EVO RGB','Full Tower · ATX · Dual Chamber','18999')"><span class="sp-opt-icon">🗃️</span><div class="sp-opt-info"><div class="sp-opt-name">Lian Li O11D EVO RGB</div><div class="sp-opt-spec">Full Tower · ATX · Dual Chamber</div></div><span class="sp-opt-price">₹18,999</span><button class="sp-opt-add">Select</button></div>
+            <div class="sp-opt" onclick="selectPart(this,'slot-case','Fractal Design Torrent','Mid Tower · ATX · High Airflow','14999')"><span class="sp-opt-icon">🗃️</span><div class="sp-opt-info"><div class="sp-opt-name">Fractal Design Torrent</div><div class="sp-opt-spec">Mid Tower · ATX · High Airflow</div></div><span class="sp-opt-price">₹14,999</span><button class="sp-opt-add">Select</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASSEMBLY -->
+      <div style="background:linear-gradient(135deg,rgba(255,107,0,.08),rgba(255,107,0,.03));border:1px solid rgba(255,107,0,.2);border-radius:10px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px">
+        <div style="display:flex;align-items:center;gap:14px"><span style="font-size:24px">🔧</span><div><div style="font-size:14px;font-weight:600;color:var(--text-primary)">Professional Assembly Service</div><div style="font-size:12px;color:var(--text-muted)">Expert build + stress test + cable management + thermal paste</div></div></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+          <span style="font-family:var(--font-display);font-size:18px;color:var(--forge)">+₹5,000</span>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--text-secondary)"><input type="checkbox" id="assemblyChk" onchange="updateTotal()" style="accent-color:var(--forge);width:16px;height:16px"> Add</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: SUMMARY -->
+  <div class="summary-col">
+    <div class="sum-title">BUILD SUMMARY</div>
+    <div class="sum-build-name">
+      <input class="sum-name-input" value="HIGH-END GAMING RIG" id="buildNameInput">
+      <span class="sum-name-edit">✏️</span>
+    </div>
+
+    <div class="sum-parts">
+      <div class="sum-part"><div class="sum-part-left"><span class="sum-part-icon">⚡</span><div><div class="sum-part-type">CPU</div><div class="sum-part-name">Ryzen 9 9950X</div></div></div><div class="sum-part-price">₹64,999</div></div>
+      <div class="sum-part" id="sum-gpu"><div class="sum-part-left"><span class="sum-part-icon">🎮</span><div><div class="sum-part-type">GPU</div><div class="sum-part-name sum-part-empty" id="sum-gpu-name">Not selected</div></div></div><div class="sum-part-price empty" id="sum-gpu-price">—</div></div>
+      <div class="sum-part"><div class="sum-part-left"><span class="sum-part-icon">🏗️</span><div><div class="sum-part-type">Motherboard</div><div class="sum-part-name">ROG X870E Hero</div></div></div><div class="sum-part-price">₹52,999</div></div>
+      <div class="sum-part"><div class="sum-part-left"><span class="sum-part-icon">🧠</span><div><div class="sum-part-type">RAM</div><div class="sum-part-name">G.Skill Z5 32GB</div></div></div><div class="sum-part-price">₹24,999</div></div>
+      <div class="sum-part"><div class="sum-part-left"><span class="sum-part-icon">💾</span><div><div class="sum-part-type">SSD</div><div class="sum-part-name">Samsung 990 Pro 2TB</div></div></div><div class="sum-part-price">₹15,499</div></div>
+      <div class="sum-part"><div class="sum-part-left"><span class="sum-part-icon">⚙️</span><div><div class="sum-part-type">PSU</div><div class="sum-part-name">Corsair HX1000i</div></div></div><div class="sum-part-price">₹22,999</div></div>
+      <div class="sum-part" id="sum-case"><div class="sum-part-left"><span class="sum-part-icon">🗃️</span><div><div class="sum-part-type">Case</div><div class="sum-part-name sum-part-empty" id="sum-case-name">Not selected</div></div></div><div class="sum-part-price empty" id="sum-case-price">—</div></div>
+    </div>
+
+    <div class="compat-box">
+      <div class="compat-title">Compatibility Check</div>
+      <div class="compat-row"><span class="compat-dot cd-ok"></span>CPU ↔ Motherboard: AM5 socket matched</div>
+      <div class="compat-row"><span class="compat-dot cd-ok"></span>RAM: DDR5 supported by board</div>
+      <div class="compat-row"><span class="compat-dot cd-ok"></span>NVMe: PCIe 4.0 M.2 slot available</div>
+      <div class="compat-row"><span class="compat-dot cd-warn"></span>PSU: 1000W may be tight for RTX 5090 (600W)</div>
+      <div class="compat-row"><span class="compat-dot cd-info"></span>GPU: Select to check case clearance</div>
+    </div>
+
+    <div class="fps-box">
+      <div class="fps-title"><span>Est. FPS at 4K Ultra</span><span class="fps-res-toggle" onclick="cycleFps(this)">4K ▾</span></div>
+      <div class="fps-row"><span>Cyberpunk 2077</span><div class="fps-bar-wrap"><div class="fps-bar" style="width:58%"></div></div><span class="fps-val" id="fps1">—</span></div>
+      <div class="fps-row"><span>Call of Duty BO6</span><div class="fps-bar-wrap"><div class="fps-bar" style="width:82%"></div></div><span class="fps-val" id="fps2">—</span></div>
+      <div class="fps-row"><span>Elden Ring</span><div class="fps-bar-wrap"><div class="fps-bar" style="width:95%"></div></div><span class="fps-val" id="fps3">—</span></div>
+      <div class="fps-row"><span>Alan Wake 2</span><div class="fps-bar-wrap"><div class="fps-bar" style="width:52%"></div></div><span class="fps-val" id="fps4">—</span></div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:8px;font-family:var(--font-mono)">Select GPU to see estimates</div>
+    </div>
+
+    <div class="power-box">
+      <div class="power-title">Power Budget</div>
+      <div class="power-bar-wrap"><div class="power-bar" id="powerBar"></div></div>
+      <div class="power-labels"><span id="powerUsed">~840W used</span><span>1000W PSU</span></div>
+    </div>
+
+    <div class="sum-totals">
+      <div class="sum-line"><span class="sum-line-label">Components</span><span class="sum-line-val" id="sumComponents">₹1,81,495</span></div>
+      <div class="sum-line" id="assemblyLine" style="display:none"><span class="sum-line-label">Assembly</span><span class="sum-line-val">₹5,000</span></div>
+      <div class="sum-line"><span class="sum-line-label">Shipping</span><span class="sum-line-val" style="color:var(--green)">Free</span></div>
+      <div class="sum-line total"><span class="sum-line-label">Total</span><div><div class="sum-line-val"><span>₹</span><span id="sumTotal">1,81,495</span></div><div style="font-size:10px;color:var(--text-muted);text-align:right">0% EMI from ₹10,083/mo</div></div></div>
+    </div>
+    <div class="sum-actions">
+      <a href="cart.html"><button class="btn-order">Order This Build →</button></a>
+      <button class="btn-save-build">💾 Save Build for Later</button>
+      <div class="sum-share">
+        <button class="share-btn" onclick="copyLink()">🔗 Copy Link</button>
+        <button class="share-btn">📤 Share</button>
+        <button class="share-btn">📄 Export PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let gpuPrice=0,casePrice=0,baseTotal=181495;
+function toggleSlot(id){const s=document.getElementById(id);s.classList.toggle('open')}
+function setPreset(el,name){document.querySelectorAll('.preset-card').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+function selectPart(el,slotId,name,spec,price){
+  const slot=document.getElementById(slotId);
+  slot.querySelector('.slot-name').textContent=name;
+  slot.querySelector('.slot-spec').textContent=spec;
+  const fmt='₹'+parseInt(price).toLocaleString('en-IN');
+  slot.querySelector('.slot-price').textContent=fmt;
+  slot.querySelector('.slot-price').style.color='';
+  slot.querySelector('.slot-price').style.fontSize='';
+  slot.querySelector('.slot-compat').className='slot-compat ok';
+  slot.classList.add('filled');
+  const btn=slot.querySelector('.slot-action');
+  btn.className='slot-action change';btn.textContent='Change';
+  el.closest('.sp-options').querySelectorAll('.sp-opt').forEach(o=>{o.classList.remove('selected');o.querySelector('.sp-opt-add').textContent='Select'});
+  el.classList.add('selected');el.querySelector('.sp-opt-add').textContent='✓ Selected';
+  if(slotId==='slot-gpu'){
+    gpuPrice=parseInt(price);
+    document.getElementById('sum-gpu-name').textContent=name.split(' ').slice(0,4).join(' ');
+    document.getElementById('sum-gpu-name').classList.remove('sum-part-empty');
+    document.getElementById('sum-gpu-price').textContent=fmt;
+    document.getElementById('sum-gpu-price').classList.remove('empty');
+    document.getElementById('fps1').textContent='142 fps';document.getElementById('fps2').textContent='244+ fps';
+    document.getElementById('fps3').textContent='244 fps';document.getElementById('fps4').textContent='129 fps';
+    document.getElementById('powerBar').style.width='84%';
+    document.getElementById('powerUsed').textContent='~840W used';
+  }
+  if(slotId==='slot-case'){
+    casePrice=parseInt(price);
+    document.getElementById('sum-case-name').textContent=name.split(' ').slice(0,3).join(' ');
+    document.getElementById('sum-case-name').classList.remove('sum-part-empty');
+    document.getElementById('sum-case-price').textContent=fmt;
+    document.getElementById('sum-case-price').classList.remove('empty');
+  }
+  updateTotal();
+}
+function updateTotal(){
+  const assembly=document.getElementById('assemblyChk').checked?5000:0;
+  document.getElementById('assemblyLine').style.display=assembly?'flex':'none';
+  const total=baseTotal+gpuPrice+casePrice+assembly;
+  const fmt=total.toLocaleString('en-IN');
+  document.getElementById('sumTotal').textContent=fmt;
+  document.getElementById('navTotal').textContent='₹'+fmt;
+  document.getElementById('sumComponents').textContent='₹'+(baseTotal+gpuPrice+casePrice).toLocaleString('en-IN');
+}
+function copyLink(){const b=event.target;b.textContent='✓ Copied!';setTimeout(()=>b.textContent='🔗 Copy Link',1400)}
+const resolutions=['4K','1440p','1080p'];let resIdx=0;
+function cycleFps(el){resIdx=(resIdx+1)%3;el.textContent=resolutions[resIdx]+' ▾'}
+</script>
+</body>
+</html>"""
+with open('/mnt/user-data/outputs/build.html','w') as f:
+    f.write(build_html)
+print(f"build.html: {len(build_html)} bytes")
+PYEOF
+Output
+
+build.html: 40140 bytes 
